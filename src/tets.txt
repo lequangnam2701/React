@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang='vi'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>Vé Xem Phim</title>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js'></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1a1a1a;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .ticket {
+            background: #ffffff;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: row;
+            position: relative;
+        }
+
+        .ticket::after {
+            content: '';
+            position: absolute;
+            top: 20%;
+            right: 300px;
+            width: 2px;
+            height: 60%;
+            background: repeating-linear-gradient(
+                to bottom,
+                #ddd 0px,
+                #ddd 8px,
+                transparent 8px,
+                transparent 16px
+            );
+        }
+
+        .ticket-left {
+            flex: 2;
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            color: white;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .ticket-left::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -15px;
+            width: 30px;
+            height: 100%;
+            background: radial-gradient(circle at 15px, transparent 15px, #e53e3e 15px) repeat-y;
+            background-size: 30px 30px;
+        }
+
+        .ticket-right {
+            flex: 1;
+            padding: 2rem 2rem 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #f8f9fa;
+            position: relative;
+        }
+
+        .ticket-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .ticket-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .movie-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .movie-genre {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-item {
+            text-align: left;
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .info-value.price {
+            color: #ffd700;
+            font-size: 1.5rem;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: auto;
+        }
+
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .qr-section {
+            text-align: center;
+        }
+
+        .ticket-type {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .booking-code {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e53e3e;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .qr-code {
+            margin: 1rem 0;
+        }
+
+        .qr-code img {
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .qr-subtitle {
+            font-size: 0.8rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .icon {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        @media print {
+            body {
+                background: white !important;
+                padding: 0;
+            }
+            
+            .ticket {
+                box-shadow: none;
+                max-width: none;
+                page-break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .ticket {
+                flex-direction: column;
+                max-width: 400px;
+            }
+
+            .ticket::after {
+                display: none;
+            }
+
+            .ticket-left::after {
+                display: none;
+            }
+
+            .ticket-left {
+                border-radius: 20px 20px 0 0;
+            }
+
+            .ticket-right {
+                border-radius: 0 0 20px 20px;
+                background: white;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .movie-title {
+                font-size: 1.8rem;
+            }
+
+            body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class='ticket'>
+        <!-- Left side - Main ticket content -->
+        <div class='ticket-left'>
+            <div class='ticket-header'>
+                <div class='ticket-title'>
+                    <span>🎬</span>
+                    <span>VÉ XEM PHIM</span>
+                    <span>🎬</span>
+                </div>
+            </div>
+            
+            <div class='ticket-content'>
+                <div class='movie-title'>AVENGERS: ENDGAME</div>
+                <div class='movie-genre'>Hành Động • Phiêu Lưu • Khoa Học Viễn Tưởng</div>
+                
+                <div class='info-grid'>
+                    <div class='info-item'>
+                        <div class='info-label'>Rạp</div>
+                        <div class='info-value'>CGV Vincom Landmark 81</div>
+                    </div>
+                    <div class='info-item'>
+                        <div class='info-label'>Phòng</div>
+                        <div class='info-value'>+ booking.getShowingTime().getTheatre().getNumber() + </div>
+                    </div>
+                    <div class='info-item'>
+                        <div class='info-label'>Ngày</div>
+                        <div class='info-value'> + formattedShowTime.split(" ")[0] +</div>
+                    </div>
+                    <div class='info-item'>
+                        <div class='info-label'>Giờ</div>
+                        <div class='info-value'> + formattedShowTime.split(" ")[1] + </div>
+                    </div>
+                    <div class='info-item'>
+                        <div class='info-label'>Ghế</div>
+                        <div class='info-value'>getBookingSeatsString(booking) + </div>
+                    </div>
+                    <div class='info-item'>
+                        <div class='info-label'>Giá</div>
+                        <div class='info-value price'>+ booking.calculateTotalAmount() +</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class='contact-info'>
+                <div class='contact-item'>
+                    <span class='icon'>📞</span>
+                    <span>1900<br/>6017</span>
+                </div>
+                <div class='contact-item'>
+                    <span class='icon'>🌐</span>
+                    <span>cgv.vn</span>
+                </div>
+                <div class='contact-item'>
+                    <span class='icon'>📧</span>
+                    <span>support@cgv.vn</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right side - QR code and booking details -->
+        <div class='ticket-right'>
+            <div class='ticket-type'>ĐÃ THANH TOÁN</div>
+            
+            <div style='margin-bottom: 1rem;'>
+                <div style='font-size: 0.8rem; color: #666; margin-bottom: 0.25rem;'>ĐẶT LÚC</div>
+                <div style='font-weight: bold;'> + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm - dd/MM/yyyy")) +</div>
+            </div>
+
+            <div class='booking-code'>VXP-2025-061500789</div>
+            
+            <div class='qr-section'>
+                <div style='font-size: 0.9rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;'>MÃ QR VÉ XEM PHIM</div>
+                <div class='qr-code'>
+                    <img src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzMzMzMzMyIvPgogIDxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IndoaXRlIi8+CiAgPHRleHQgeD0iNjAiIHk9IjY1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMzMzMiPlFSIENvZGU8L3RleHQ+Cjwvc3ZnPg==' alt='Ticket QR Code' width='120' height='120'>
+                </div>
+                <div class='qr-subtitle'>Quét mã QR để xác thực vé</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
